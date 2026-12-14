@@ -1,11 +1,11 @@
 {
-  "code": 76,
-  "ver": "v76",
-  "file": "yeyu-v76.apk",
-  "apk": "https://yeyu-ye.github.io/yeyu-v76.apk",
-  "cdn": "",
+  "code": 77,
+  "ver": "v77",
+  "file": "yeyu-v77.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v77.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v77.apk",
   "size": 41108245,
   "force": true,
   "date": "2026-12-14",
-  "note": "三项更新：①计算结果去重——生命求和/精通求和里数值相同只是部位位置互换的组合，现在只留一条；②精通筛选页新增「主词条/副词条」切换，按参考表星级分组展示，每条可单独禁用、可全部禁用，禁用的档位在精通计算器里不可选也不参与计算；③精通计算器结果明细标注「几星主/副词条 + 数值」；另修复聊天未读——点进一个人的会话不再清掉其他人的未读红点。"
+  "note": "①求和计算页结果改为按部位显示：每个数值标注「几星花/毛/沙/杯头：数值」，精通主词条显示「几星主：数值」（如 4星花：18.65、4星主：132.2）；②下载升级为国内高速通道，手机下载更快（原GitHub链接保留为备用）。"
 }
