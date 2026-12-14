@@ -544,8 +544,12 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
         <input type="number" id="calcVal" step="0.01" placeholder="46.6">
       </div>
       <div>
-        <label>星级（生命用得上，其它类型随便）</label>
+        <label>星级（生命/精通用得上）</label>
         <select id="calcStar"><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+      </div>
+      <div>
+        <label>精通分类（仅精通用）</label>
+        <select id="calcKind"><option value="sub">副词条</option><option value="main">主词条</option></select>
       </div>
     </div>
     <div class="bar" style="margin-bottom:10px">
@@ -1265,7 +1269,7 @@ function calcRender(){
           ? ' <span style="color:#3fb950;font-size:11px" title="手机用户自己加的，设备: ' + (o.dev || "?") + '">👤手机上传</span>' : '';
         h += '<tr>'
           + '<td>' + (r === 0 ? calcPartName(pk) : '') + '</td>'
-          + '<td>' + info.n + tag + '</td>'
+          + '<td>' + info.n + ((tk === "mastery" && o.kind) ? (o.kind === "main" ? "·主词条" : "·副词条") : "") + tag + '</td>'
           + '<td><input type="number" step="' + info.step + '" value="' + (o.value == null ? "" : o.value) + '" style="width:110px" onchange="calcEditVal(\'' + o.id + '\', this.value)">' + info.unit + '</td>'
           + '<td>' + ((o.star || 5) + '★') + '</td>'
           + '<td style="text-align:right"><button class="sm danger" onclick="calcDel(\'' + o.id + '\')">删</button></td>'
@@ -1283,14 +1287,20 @@ function calcAdd(){
   if(isNaN(raw)){ showErr('请填数值：百分比填 46.6（表示 46.6%），生命 / 精通直接填整数。'); return; }
   var v = Math.round(raw * 100) / 100;
   var star = parseInt($("calcStar").value, 10) || 5;
+  var kind = (type === "mastery") ? ((($("calcKind") || {}).value === "main") ? "main" : "sub") : "";
   mutate(function(){
     var c = calcEnsure(), hit = null;
     for(var i = 0; i < c.items.length; i++){
       var it = c.items[i];
-      if(it && it.part === part && (it.type || "percent") === type && (it.star || 5) === star){ hit = it; break; }
+      if(it && it.part === part && (it.type || "percent") === type && (it.star || 5) === star
+         && (type !== "mastery" || (it.kind || "sub") === kind)){ hit = it; break; }
     }
-    if(hit){ hit.value = v; }
-    else { c.items.push({ id: calcNewId(), type: type, part: part, value: v, star: star }); }
+    if(hit){ hit.value = v; if(type === "mastery") hit.kind = kind; }
+    else {
+      var ni = { id: calcNewId(), type: type, part: part, value: v, star: star };
+      if(type === "mastery") ni.kind = kind;
+      c.items.push(ni);
+    }
     c.rev = (c.rev || 0) + 1; c.ts = Date.now();
   }, "已添加 · 正在同步到所有设备");
   $("calcVal").value = "";
