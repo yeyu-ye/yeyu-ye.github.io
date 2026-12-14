@@ -1,11 +1,11 @@
 {
-  "code": 78,
-  "ver": "v78",
-  "file": "yeyu-v78.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v78.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v78.apk",
+  "code": 79,
+  "ver": "v79",
+  "file": "yeyu-v79.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v79.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v79.apk",
   "size": 41108245,
   "force": true,
   "date": "2026-12-14",
-  "note": "求和计算页结果改成攻击页那种样式：每个部位显示为「花[4星副:18.65] + 毛[3星副:100.38] + 沙[5星主:806.63] + 杯[4星副:167.30] + 头[5星副:537.75]」，方括号里带部位、星级、主/副词条；总和与下载方式不变。"
+  "note": "修复筛选页禁用精通主/副词条后求和页仍能计算的bug：之前筛选页禁用产生的新编号和求和页用的旧编号对不上，导致禁用无效。现在禁用的精通值在求和计算里会被真正剔除，禁用后一律不参与计算。"
 }
