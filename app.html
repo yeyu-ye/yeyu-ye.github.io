@@ -692,7 +692,7 @@ nav button.active{color:var(--gold);background:transparent}
         <div style="color:#ffc107;font-size:14px;font-weight:600">ℹ️ 说明</div>
         <div style="color:var(--sub);font-size:12px;margin-top:6px;line-height:1.6">
           花数值列表 × 5星花至1星花共61个；毛/沙/杯/头各16个基础数值。<br>
-          启用沙/头/杯百分比后，沙、杯和头会额外加入 基础生命×百分比 的数值（<span id="lifePctHint">7%~46.6% 共 21 档</span>）。<br>
+          沙/头/杯百分比：<b style="color:var(--gold)">只有勾选的档位才参与计算</b>，未勾选的一律不算；勾选后沙、杯和头会加入 基础生命×百分比 的数值（<span id="lifePctHint">7%~46.6% 共 21 档</span>）。<br>
           启用额外项后，加入 基础生命×20%/22%/25% 三个额外数值。<br>
           计算花/毛/沙/杯/头/(额外)所有组合，筛选总和在范围内的结果。
         </div>
@@ -3607,14 +3607,9 @@ function calcLifeSum(){
   });
   // 过滤掉被禁用的已选百分比
   selectedPctRates = selectedPctRates.filter(function(r){ return !pctDisabledSet.has(r); });
-  // 自动添加所有未被禁用的自定义百分比数据
-  for(var i=0; i<allPctRates.length; i++){
-    var rate = allPctRates[i];
-    if(ORIGINAL_ALL_PCT_RATES.indexOf(rate) >= 0) continue; // 内置的不自动添加
-    if(pctDisabledSet.has(rate)) continue;
-    if(selectedPctRates.indexOf(rate) < 0) selectedPctRates.push(rate);
-  }
-  if(selectedPctRates.length > 0) enablePct = true;
+  /* v75：严格「勾选才参与」—— 计算池只保留用户在「沙/头/杯百分比」弹窗里勾选过的档位。
+     旧版会把所有未禁用的自定义百分比自动加进来，导致没勾选也参与计算，已移除。 */
+  enablePct = selectedPctRates.length > 0;
 
   // 从 artifactData 获取各部位数值（已合并自定义）
   var flowerValues = artifactData["花"].map(function(item){ return item[1]; }).filter(function(v){ return !disabledByPart["花"].has(v); });
