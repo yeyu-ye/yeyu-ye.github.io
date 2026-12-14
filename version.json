@@ -1,11 +1,11 @@
 {
-  "code": 77,
-  "ver": "v77",
-  "file": "yeyu-v77.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v77.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v77.apk",
+  "code": 78,
+  "ver": "v78",
+  "file": "yeyu-v78.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v78.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v78.apk",
   "size": 41108245,
   "force": true,
   "date": "2026-12-14",
-  "note": "①求和计算页结果改为按部位显示：每个数值标注「几星花/毛/沙/杯头：数值」，精通主词条显示「几星主：数值」（如 4星花：18.65、4星主：132.2）；②下载升级为国内高速通道，手机下载更快（原GitHub链接保留为备用）。"
+  "note": "求和计算页结果改成攻击页那种样式：每个部位显示为「花[4星副:18.65] + 毛[3星副:100.38] + 沙[5星主:806.63] + 杯[4星副:167.30] + 头[5星副:537.75]」，方括号里带部位、星级、主/副词条；总和与下载方式不变。"
 }
