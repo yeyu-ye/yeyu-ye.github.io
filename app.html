@@ -4231,12 +4231,12 @@ function renderSumResults(){
   renderSumPage();
 }
 
-// v77：求和结果按部位显示「几星花：数值」，主词条数值显示「几星主：数值」
-// 反查规则：数值落在 calcRefData 主/副词条表里就取对应星级（1星→5星找第一个匹配）；
-// 主词条（28~186.5 那批，只在沙/杯/头出现）优先判为主，其余判为副词条带部位。
+// v78：求和结果改成攻击页那种方括号格式：花[4星副:18.65] + 沙[4星主:132.2]
+// 反查规则同 v77：数值落在 calcRefData 主/副词条表里取对应星级（1星→5星，同值取最低星级）；
+// 主词条（28~186.5，只出现在沙/杯/头）标「主」，其余副词条标「副」并带部位。
 function masteryLabel(part, v){
   var shown = String(Math.round(v*100)/100);
-  if(v <= 0) return part + "：" + shown;
+  if(v <= 0) return part + "[" + shown + "]";
   var EPS = 0.006;
   // 精通主词条只出现在沙/杯/头；花/毛只有副词条，跳过主表避免误判
   // calcRefData 数组是 5星→1星，倒序遍历=从1星往上找，同一数值取最低星级
@@ -4244,18 +4244,19 @@ function masteryLabel(part, v){
     for(var i=calcRefData.main.length-1; i>=0; i--){
       var g = calcRefData.main[i];
       for(var j=0; j<g.vals.length; j++){
-        if(Math.abs(g.vals[j] - v) < EPS) return g.star + "主：" + shown;
+        if(Math.abs(g.vals[j] - v) < EPS) return part + "[" + g.star + "主:" + shown + "]";
       }
     }
   }
+  // 副词条：从1星往上找第一个匹配
   for(var k=calcRefData.sub.length-1; k>=0; k--){
     var s = calcRefData.sub[k];
     for(var m=0; m<s.vals.length; m++){
-      if(Math.abs(s.vals[m] - v) < EPS) return s.star + part + "：" + shown;
+      if(Math.abs(s.vals[m] - v) < EPS) return part + "[" + s.star + "副:" + shown + "]";
     }
   }
   // 自定义数值（不在参考表里）：只标部位
-  return part + "：" + shown;
+  return part + "[" + shown + "]";
 }
 
 function renderSumPage(){
@@ -7097,7 +7098,7 @@ function renderMgrSection(){
 }
 
 /* ==================== 设备日志 / 在线状态 / 聊天 / 版本更新 ==================== */
-var APP_CODE = 77;
+var APP_CODE = 78;
 var APP_VER  = "v" + APP_CODE;   // ⚠️ 必须跟着 APP_CODE 走：以前写死 v16，更新弹窗永远显示「当前 v16」
 var ONLINE_MS = 5 * 60 * 1000;      // 兜底值；读到数据后按「上报间隔」自动放大（见 refreshOnlineMs）
 function refreshOnlineMs(){           // v72：上报间隔随设备数变长，在线阈值必须跟着放大，否则永远判掉线
