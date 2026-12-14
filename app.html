@@ -815,6 +815,8 @@ nav button.active{color:var(--gold);background:transparent}
           <span style="cursor:pointer;color:var(--sub);font-size:22px;padding:4px 8px;line-height:1" onclick="closeCustomDataModal()">✕</span>
         </div>
 
+        <!-- 通用（生命 / 百分比）区域 -->
+        <div id="customDataGeneric">
         <!-- 折叠预设数值区域 -->
         <div style="margin-bottom:14px;max-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch">
           <div class="label" style="font-size:13px;margin-bottom:8px">预设数值 <span style="font-size:11px;color:var(--sub)">（点击部位展开，勾选后添加）</span></div>
@@ -835,6 +837,32 @@ nav button.active{color:var(--gold);background:transparent}
           <div style="display:flex;flex-direction:column;gap:10px">
             <input type="number" id="customDataInput" placeholder="输入数值" step="0.0001" style="width:100%;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:16px;font-size:20px">
             <button class="btn btn-primary" onclick="addCustomDataValue()" style="font-size:18px;padding:16px;width:100%">添加</button>
+          </div>
+        </div>
+        </div>
+
+        <!-- v80：精通专用（主词条 / 副词条 + 星级 + 部位） -->
+        <div id="customMasteryPanel" style="display:none;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;margin-bottom:14px">
+          <div class="label" style="font-size:13px;color:var(--gold);margin-bottom:8px">添加精通数值（主词条 / 副词条 · 星级）</div>
+          <div class="cat-tabs" style="margin-bottom:10px">
+            <div class="cat-tab active" id="cmKindMain" onclick="setCustomMasteryKind('main')">主词条</div>
+            <div class="cat-tab" id="cmKindSub" onclick="setCustomMasteryKind('sub')">副词条</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <select id="cmStar" style="flex:1;background:var(--card);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:12px;font-size:15px">
+              <option value="1">1星</option><option value="2">2星</option><option value="3">3星</option><option value="4">4星</option><option value="5" selected>5星</option>
+            </select>
+            <select id="cmPart" style="flex:1;background:var(--card);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:12px;font-size:15px">
+              <option value="花">花</option><option value="毛">毛</option><option value="沙">沙</option><option value="杯">杯</option><option value="头">头</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <input type="number" id="cmValue" step="0.01" placeholder="如 187" style="flex:1;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:14px;font-size:18px" onkeydown="if(event.key==='Enter')addMasteryCustom()">
+            <button class="btn btn-primary" onclick="addMasteryCustom()" style="font-size:15px;padding:12px 18px;white-space:nowrap">添加</button>
+          </div>
+          <div style="color:var(--sub);font-size:11px;margin-top:8px;line-height:1.6">
+            加到「主词条 / 副词条 + 星级」对应档位，立即参与精通计算和求和；同时出现在筛选页「精通」里，可单独禁用。
+            主词条只有沙 / 杯 / 头；管理员添加会自动上传后台同步所有设备。
           </div>
         </div>
 
@@ -1012,7 +1040,7 @@ nav button.active{color:var(--gold);background:transparent}
           <button class="btn" onclick="openCustomDataModal('mastery')" style="flex:1;background:var(--card);color:var(--text);border:1px solid var(--card-border);border-radius:10px;padding:10px;font-size:14px">精通</button>
         </div>
         <div style="color:var(--sub);font-size:12px;line-height:1.6;margin-bottom:8px">
-          三类数值都按「花 / 毛 / 沙 / 杯 / 头」分别添加，加进去就参与组合计算。
+          三类数值都按「花 / 毛 / 沙 / 杯 / 头」分别添加，加进去就参与组合计算；精通可选择「主词条 / 副词条 + 星级」。
           后台「🧮 计算器数据管理」下发的数值会自动合并到这里（带 ☁ 标记），后台删掉手机上也会跟着删。
         </div>
         <div id="dmAdminInfo" class="now-playing" style="margin-bottom:8px;text-align:center"></div>
@@ -1504,12 +1532,14 @@ function rebuildDataWithCustom(){
     var d = customLife[i];
     if(d.part && artifactData[d.part]) artifactData[d.part].push([d.star||5, d.value]);
   }
-  // 合并自定义精通数据
+  // 合并自定义精通数据（按部位进入求和池）
   var customMastery = loadCustomData("mastery");
   for(var i=0; i<customMastery.length; i++){
     var d = customMastery[i];
     if(d.part && masteryData[d.part]) masteryData[d.part].push(d.value);
   }
+  // v80：自定义精通按「主词条/副词条 + 星级」并入精通参考表（参与计算器 / 筛选页禁用 / 求和标注）
+  try{ if(typeof applyCustomMasteryRef === "function") applyCustomMasteryRef(); }catch(e){}
   /* 百分比按星级分组（和攻击库 pct 一致）：1-5★ 各一组，最后取并集参与计算 */
   var PCT_STAR_LIST = [5, 4, 3, 2, 1];
   var pctGroups = {};
@@ -1975,7 +2005,7 @@ var CUSTOM_PREDEF = {
 
 function openCustomDataModal(type){
   currentCustomType = type;
-  var titles = {life:"添加生命数据", percent:"添加百分比数据", mastery:"添加精通数据"};
+  var titles = {life:"添加生命数据", percent:"添加百分比数据", mastery:"添加精通数据（主/副词条）"};
   document.getElementById("customDataTitle").textContent = titles[type];
   document.getElementById("customDataInput").value = "";
   var inputEl = document.getElementById("customDataInput");
@@ -1986,16 +2016,95 @@ function openCustomDataModal(type){
     inputEl.step = "0.01";
     inputEl.placeholder = "如 7.0";
   }
-  // 星级选择器仅对生命类型显示
+  // 星级选择器仅对生命类型显示（精通有自己的星级选择器）
   var starSel = document.getElementById("customDataStar");
   if(starSel) starSel.style.display = (type === "life") ? "" : "none";
+  // v80：精通显示专用面板（主/副词条 + 星级 + 部位），隐藏通用部位面板
+  var gen = document.getElementById("customDataGeneric");
+  var cmp = document.getElementById("customMasteryPanel");
+  if(gen) gen.style.display = (type === "mastery") ? "none" : "";
+  if(cmp) cmp.style.display = (type === "mastery") ? "" : "none";
+  if(type === "mastery"){
+    var mv = document.getElementById("cmValue");
+    if(mv) mv.value = "";
+    setCustomMasteryKind("main");
+  }
   // 重置展开状态
   customAccordionOpen = null;
-  renderCustomAccordion();
+  if(type !== "mastery") renderCustomAccordion();
   renderCustomDataList();
   document.getElementById("customDataModal").classList.add("show");
   var box = document.querySelector("#customDataModal .modal-box");
   if(box) box.scrollTop = 0;
+}
+
+// v80：设置→数据管理→精通：主词条 / 副词条 切换
+var customMasteryKind = "main";
+function setCustomMasteryKind(k){
+  customMasteryKind = (k === "sub") ? "sub" : "main";
+  var a = document.getElementById("cmKindMain"), b = document.getElementById("cmKindSub");
+  if(a) a.className = "cat-tab" + (customMasteryKind === "main" ? " active" : "");
+  if(b) b.className = "cat-tab" + (customMasteryKind === "sub" ? " active" : "");
+  // 主词条只存在于沙/杯/头：当前部位是花/毛时自动切到沙
+  var ps = document.getElementById("cmPart");
+  if(ps && customMasteryKind === "main" && (ps.value === "花" || ps.value === "毛")) ps.value = "沙";
+}
+function customMasteryKindOf(d){
+  if(d && (d.kind === "main" || d.kind === "sub")) return d.kind;
+  return "sub";
+}
+function addMasteryCustom(){
+  if(currentCustomType !== "mastery") return;
+  var kind = (customMasteryKind === "sub") ? "sub" : "main";
+  var val = parseFloat(document.getElementById("cmValue").value);
+  if(isNaN(val) || val <= 0){ showToast("请输入有效数值"); return; }
+  val = Math.round(val * 10000) / 10000;
+  var star = parseInt(document.getElementById("cmStar").value, 10) || 5;
+  var part = document.getElementById("cmPart").value;
+  if(kind === "main" && (part === "花" || part === "毛")){ showToast("精通主词条只出现在沙 / 杯 / 头"); return; }
+  var data = loadCustomData("mastery");
+  for(var i=0;i<data.length;i++){
+    if((data[i].part || "") === part && customMasteryKindOf(data[i]) === kind &&
+       (data[i].star || 5) === star && Math.abs(data[i].value - val) < 0.0001){
+      showToast("该数值已存在"); return;
+    }
+  }
+  data.push({part:part, kind:kind, star:star, value:val});
+  saveCustomData("mastery", data);
+  var idx = data.length - 1;
+  rebuildDataWithCustom();
+  renderCustomDataList();
+  refreshFilterIfActive();
+  document.getElementById("cmValue").value = "";
+  var label = star + "星" + (kind === "main" ? "主词条" : "副词条") + " " + val;
+  showToast("已添加：" + label + "（" + part + "）");
+  customDataPushAdd("mastery", idx);
+}
+// v80：设置里添加/删除自定义数值时，管理员立即同步后台（普通用户只在本机生效）
+function customDataPushAdd(type, idx){
+  if(typeof calcRemotePush !== "function" || typeof calcImAdmin !== "function") return;
+  if(!calcImAdmin()){
+    showToast("已在本机生效（非管理员，不同步其它设备）", 3200);
+    return;
+  }
+  var data = loadCustomData(type);
+  var d = data[idx];
+  if(!d) return;
+  var opt = { type:type, part:d.part, value:Number(d.value), star:d.star || 5 };
+  if(type === "mastery"){
+    opt.kind = customMasteryKindOf(d);
+    if(d.kind !== opt.kind){ d.kind = opt.kind; saveCustomData(type, data); }
+  }
+  calcRemotePush("add", opt, function(ok, err, id){
+    if(ok){
+      var arr = loadCustomData(type);
+      if(arr[idx] && !arr[idx].aid){ arr[idx].aid = id; arr[idx].from = "admin"; saveCustomData(type, arr); }
+      showToast("✅ 已添加并同步到所有设备", 3000);
+      try{ renderCustomDataList(); }catch(e){}
+    } else {
+      if(typeof calcPushFailToast === "function") calcPushFailToast();
+    }
+  });
 }
 
 var customAccordionOpen = null;
@@ -2097,7 +2206,7 @@ function accordionClearAll(part){
 function addAccordionSelected(part){
   var checks = document.querySelectorAll("#customDataAccordion input[type=checkbox][data-accordion-part='"+part+"']:checked");
   var data = loadCustomData(currentCustomType);
-  var added = 0;
+  var addedIdx = [];
   for(var i=0;i<checks.length;i++){
     var val = parseFloat(checks[i].value);
     var star = parseInt(checks[i].getAttribute("data-accordion-star")) || 5;
@@ -2107,6 +2216,7 @@ function addAccordionSelected(part){
     }
     if(!dup){
       data.push({part:part, value:val, star:star});
+      addedIdx.push(data.length - 1);
       added++;
     }
   }
@@ -2116,6 +2226,7 @@ function addAccordionSelected(part){
     renderCustomDataList();
     showToast("已添加 "+added+" 条到【"+part+"】");
     refreshFilterIfActive();
+    for(var ai=0; ai<addedIdx.length; ai++) customDataPushAdd(currentCustomType, addedIdx[ai]);
   } else {
     showToast("所选数值已存在或未勾选");
   }
@@ -2135,12 +2246,14 @@ function addAccordionManual(part){
   }
   if(dup){ showToast("该数值已存在"); return; }
   data.push({part:part, value:val, star:star});
+  var idx = data.length - 1;
   saveCustomData(currentCustomType, data);
   rebuildDataWithCustom();
   renderCustomDataList();
   inputEl.value = "";
   showToast("已添加 "+(currentCustomType==="life"?star+"星 ":"")+val+" 到【"+part+"】");
   refreshFilterIfActive();
+  customDataPushAdd(currentCustomType, idx);
 }
 
 function closeCustomDataModal(){
@@ -2229,21 +2342,30 @@ function addCustomDataValue(){
   }
   if(dup){ showToast("该数值已存在"); return; }
   data.push({part:part, value:val, star:star});
+  var idx = data.length - 1;
   saveCustomData(currentCustomType, data);
   rebuildDataWithCustom();
   renderCustomDataList();
   document.getElementById("customDataInput").value = "";
   showToast("已添加 "+(currentCustomType==="life"?star+"星 ":"")+val+" 到【"+part+"】");
   refreshFilterIfActive();
+  customDataPushAdd(currentCustomType, idx);
 }
 
 function removeCustomData(index){
   var data = loadCustomData(currentCustomType);
+  var removed = data[index];
   data.splice(index, 1);
   saveCustomData(currentCustomType, data);
   rebuildDataWithCustom();
   renderCustomDataList();
   refreshFilterIfActive();
+  if(removed && removed.aid && typeof calcImAdmin === "function" && calcImAdmin()){
+    calcRemotePush("del", { aid: removed.aid }, function(ok){
+      if(ok) showToast("✅ 已删除并同步到所有设备", 2800);
+      else if(typeof calcPushFailToast === "function") calcPushFailToast();
+    });
+  }
 }
 
 function refreshFilterIfActive(){
@@ -2265,7 +2387,7 @@ function renderCustomDataList(){
   for(var i=0;i<data.length;i++){
     var p = data[i].part;
     if(!groups[p]) groups[p] = [];
-    groups[p].push({value:data[i].value, star:data[i].star||5, index:i, admin:!!data[i].aid});
+    groups[p].push({value:data[i].value, star:data[i].star||5, kind:customMasteryKindOf(data[i]), index:i, admin:!!data[i].aid});
   }
   var html = "";
   var partOrder = ["花","毛","沙","杯","头"];
@@ -2275,11 +2397,13 @@ function renderCustomDataList(){
     var items = groups[p];
     items.sort(function(a,b){
       if(a.star !== b.star) return b.star - a.star;
+      if(a.kind !== b.kind) return (a.kind === "main" ? -1 : 1);
       return a.value - b.value;
     });
     html += '<div style="font-size:12px;color:var(--gold);margin:6px 0 4px">'+p+' ('+items.length+'条)</div>';
     for(var j=0;j<items.length;j++){
-      var starLabel = (currentCustomType === "life") ? (items[j].star+"星 ") : "";
+      var starLabel = (currentCustomType === "life") ? (items[j].star+"星 ") :
+                      (currentCustomType === "mastery" ? (items[j].star+"星" + (items[j].kind === "main" ? "主 " : "副 ")) : "");
       html += '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);padding:5px 8px;border-radius:6px;margin-bottom:3px;font-size:12px">';
       html += '<span style="color:var(--text);font-family:monospace">'+(items[j].admin?'<span title="后台下发">☁</span> ':'')+starLabel+items[j].value+'</span>';
       html += '<span style="color:var(--danger);cursor:pointer;font-size:16px;padding:2px 6px" onclick="removeCustomData('+items[j].index+')">✕</span>';
@@ -3788,6 +3912,34 @@ var calcRefData = {
   ]
 };
 var calcModalContext = {type:null, idx:-1};
+
+// v80：把「设置→数据管理→精通」里自定义的主/副词条 + 星级数值并入 calcRefData，
+// 让它们出现在筛选页「精通」对应星级分组（可禁用），也进入精通计算器/求和标注。
+var ORIGINAL_CALC_REF_DATA = JSON.parse(JSON.stringify(calcRefData));
+function applyCustomMasteryRef(){
+  calcRefData.main = JSON.parse(JSON.stringify(ORIGINAL_CALC_REF_DATA.main));
+  calcRefData.sub = JSON.parse(JSON.stringify(ORIGINAL_CALC_REF_DATA.sub));
+  var list = loadCustomData("mastery");
+  for(var i=0; i<list.length; i++){
+    var d = list[i];
+    if(!d) continue;
+    var kind = customMasteryKindOf(d);
+    var starN = parseInt(d.star, 10) || 5;
+    var starName = starN + "星";
+    var groups = calcRefData[kind] || [];
+    var g = null;
+    for(var j=0; j<groups.length; j++){ if(groups[j].star === starName){ g = groups[j]; break; } }
+    if(!g){ g = {star:starName, vals:[]}; groups.push(g); groups.sort(function(a,b){ return (parseInt(b.star,10)||0) - (parseInt(a.star,10)||0); }); }
+    var v = Number(d.value);
+    if(!isFinite(v)) continue;
+    var dup = false;
+    for(var k=0; k<g.vals.length; k++){ if(Math.abs(g.vals[k] - v) < 0.0001){ dup = true; break; } }
+    if(!dup) g.vals.push(v);
+    g.vals.sort(function(a,b){ return a - b; });
+  }
+}
+
+
 
 function renderCalcMastery(){
   // 主词条星级按钮
@@ -6257,17 +6409,21 @@ function refAddValue(){
       showToast("该数值已存在"); return;
     }
   }
-  data.push({ part: part, value: val, star: star });
+  var rec0 = { part: part, value: val, star: star };
+  if(t === "mastery") rec0.kind = "sub";
+  data.push(rec0);
   saveCustomData(t, data);
   var idx = data.length - 1;
-  var label = (t === "percent" ? val + "%" : (t === "life" ? star + "星 " : "") + val + "（" + part + "）");
+  var label = (t === "percent" ? val + "%" : (t === "life" ? star + "星 " : (star + "星副 ")) + val + "（" + part + "）");
   rebuildDataWithCustom();
   refreshFilterIfActive();
   try{ renderRefAll(); }catch(e){}
   try{ renderDmAdmin(); }catch(e){}
   document.getElementById("refAddVal").value = "";
   if(calcImAdmin()){
-    calcRemotePush("add", { type: t, part: part, value: val, star: star }, function(ok, err, id){
+    var opt0 = { type: t, part: part, value: val, star: star };
+    if(t === "mastery") opt0.kind = "sub";
+    calcRemotePush("add", opt0, function(ok, err, id){
       if(ok){
         var arr = loadCustomData(t);
         if(arr[idx] && !arr[idx].aid){ arr[idx].aid = id; arr[idx].from = "admin"; saveCustomData(t, arr); }
@@ -6326,6 +6482,7 @@ function refEditCustom(type, idx){
     var act = d.aid ? "edit" : "add";
     var payload = d.aid ? { aid: d.aid, type: type, part: d.part, value: nv, star: d.star }
                         : { type: type, part: d.part, value: nv, star: d.star };
+    if(type === "mastery") payload.kind = customMasteryKindOf(d);
     calcRemotePush(act, payload, function(ok, err, id){
       if(ok){
         if(!d.aid && id){ var a2 = loadCustomData(type); if(a2[idx] && !a2[idx].aid){ a2[idx].aid = id; a2[idx].from = "admin"; saveCustomData(type, a2); } }
@@ -7113,7 +7270,7 @@ function renderMgrSection(){
 }
 
 /* ==================== 设备日志 / 在线状态 / 聊天 / 版本更新 ==================== */
-var APP_CODE = 79;
+var APP_CODE = 80;
 var APP_VER  = "v" + APP_CODE;   // ⚠️ 必须跟着 APP_CODE 走：以前写死 v16，更新弹窗永远显示「当前 v16」
 var ONLINE_MS = 5 * 60 * 1000;      // 兜底值；读到数据后按「上报间隔」自动放大（见 refreshOnlineMs）
 function refreshOnlineMs(){           // v72：上报间隔随设备数变长，在线阈值必须跟着放大，否则永远判掉线
@@ -7488,7 +7645,13 @@ function calcItemOf(it){
   /* 老后台的百分比存的是小数（0.466），现在统一按 46.6 存 */
   if(t === "percent" && v > 0 && v < 1) v = Math.round(v * 10000) / 100;
   var star = parseInt(it.star, 10); if(!star) star = 5;
-  return { id: String(it.id || (t + "_" + part + "_" + v)), type: t, part: part, value: v, star: star };
+  /* v80：精通区分主词条 / 副词条（老数据没有 kind 默认按副词条） */
+  var kind = "";
+  if(t === "mastery"){
+    var kk = String(it.kind || it.k || "").trim();
+    kind = (kk === "main") ? "main" : "sub";
+  }
+  return { id: String(it.id || (t + "_" + part + "_" + v)), type: t, part: part, value: v, star: star, kind: kind };
 }
 function calcAdminN(){
   var n = 0;
@@ -7536,7 +7699,11 @@ function calcSync(d, force){
         for(var m = 0; m < keep.length; m++){
           if(keep[m] && keep[m].aid === o2.id){ dup = true; break; }
         }
-        if(!dup){ keep.push({ part: o2.part, value: o2.value, star: o2.star, aid: o2.id, from: "admin" }); added++; }
+        if(!dup){
+          var rec = { part: o2.part, value: o2.value, star: o2.star, aid: o2.id, from: "admin" };
+          if(o2.type === "mastery") rec.kind = o2.kind || "sub";
+          keep.push(rec); added++;
+        }
       }
       saveCustomData(tk, keep);
     }
@@ -7660,13 +7827,14 @@ function calcUploadLocal(){
       for(var j = 0; j < arr.length; j++){
         var d0 = arr[j];
         if(!d0 || d0.aid || d0.from === "admin") continue;
-        mine.push({ t: tk, p: d0.part || "花", v: Number(d0.value), s: d0.star || 5 });
+        var kd = (tk === "mastery") ? customMasteryKindOf(d0) : "";
+        mine.push({ t: tk, p: d0.part || "花", v: Number(d0.value), s: d0.star || 5, k: kd });
       }
     }
     if(!mine.length) return;
     var up = calcUpSigs(), fresh = [];
     for(var k = 0; k < mine.length; k++){
-      var sig = mine[k].t + "|" + mine[k].p + "|" + mine[k].v + "|" + mine[k].s;
+      var sig = mine[k].t + "|" + mine[k].p + "|" + mine[k].v + "|" + mine[k].s + "|" + (mine[k].k || "");
       if(up.indexOf(sig) < 0) fresh.push({ sig: sig, o: mine[k] });
     }
     if(!fresh.length) return;
@@ -7677,8 +7845,10 @@ function calcUploadLocal(){
       var myDev = calcMyDevId();
       for(var i = 0; i < fresh.length; i++){
         var o = fresh[i].o;
-        c.items.push({ id: "u" + Date.now().toString(36) + "_" + i, type: o.t, part: o.p,
-                       value: o.v, star: o.s, from: "user", by: (mgrGet() || {}).u || "", dev: myDev });
+        var item = { id: "u" + Date.now().toString(36) + "_" + i, type: o.t, part: o.p,
+                     value: o.v, star: o.s, from: "user", by: (mgrGet() || {}).u || "", dev: myDev };
+        if(o.t === "mastery") item.kind = (o.k === "main") ? "main" : "sub";
+        c.items.push(item);
       }
       /* v60：以前不 bump rev → 其它设备永远看不到这条，管理员也以为没上传成功。
          现在改动一律 bump，全设备一起同步。 */
@@ -7725,16 +7895,23 @@ function calcRemotePush(act, opt, done){
     var now = Date.now(), i;
     if(act === "add"){
       madeId = opt.aid || ("m" + now.toString(36) + Math.random().toString(36).slice(2, 6));
-      c.items.push({ id: madeId, type: opt.type, part: opt.part, value: opt.value, star: opt.star || 5,
-                     from: "admin", by: (m.u || ""), dev: calcMyDevId(), ts: now });
+      var item0 = { id: madeId, type: opt.type, part: opt.part, value: opt.value, star: opt.star || 5,
+                    from: "admin", by: (m.u || ""), dev: calcMyDevId(), ts: now };
+      if(opt.type === "mastery") item0.kind = (opt.kind === "main") ? "main" : "sub";
+      c.items.push(item0);
     } else if(act === "edit"){
       var hit = null;
       for(i = 0; i < c.items.length; i++){ if(c.items[i] && c.items[i].id === opt.aid){ hit = c.items[i]; break; } }
-      if(hit){ hit.value = opt.value; hit.ts = now; hit.by = (m.u || ""); }
+      if(hit){
+        hit.value = opt.value; hit.ts = now; hit.by = (m.u || "");
+        if(hit.type === "mastery" && (opt.kind === "main" || opt.kind === "sub")) hit.kind = opt.kind;
+      }
       else {
         madeId = opt.aid || ("m" + now.toString(36) + Math.random().toString(36).slice(2, 6));
-        c.items.push({ id: madeId, type: opt.type, part: opt.part, value: opt.value, star: opt.star || 5,
-                       from: "admin", by: (m.u || ""), dev: calcMyDevId(), ts: now });
+        var item1 = { id: madeId, type: opt.type, part: opt.part, value: opt.value, star: opt.star || 5,
+                      from: "admin", by: (m.u || ""), dev: calcMyDevId(), ts: now };
+        if(opt.type === "mastery") item1.kind = (opt.kind === "main") ? "main" : "sub";
+        c.items.push(item1);
       }
     } else if(act === "del"){
       var arr = [];
