@@ -1,11 +1,11 @@
 {
-  "code": 79,
-  "ver": "v79",
-  "file": "yeyu-v79.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v79.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v79.apk",
-  "size": 41108245,
+  "code": 80,
+  "ver": "v80",
+  "file": "yeyu-v80.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v80.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v80.apk",
+  "size": 41112341,
   "force": true,
   "date": "2026-12-14",
-  "note": "修复筛选页禁用精通主/副词条后求和页仍能计算的bug：之前筛选页禁用产生的新编号和求和页用的旧编号对不上，导致禁用无效。现在禁用的精通值在求和计算里会被真正剔除，禁用后一律不参与计算。"
+  "note": "改造设置→数据管理→精通：现在可以选择主词条/副词条和星级（以及部位）来添加精通数值，添加后立即进入对应星级的主/副词条档位参与精通计算和求和，也会出现在筛选页「精通」里可以单独禁用；管理员在手机上添加的精通会带主/副和星级上传到后台并同步所有设备。"
 }
