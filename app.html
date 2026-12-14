@@ -190,6 +190,8 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
 .calc-cell.selected.sub{background:var(--teal);color:#0a0a14}
 .calc-cell .count-badge{display:none;position:absolute;top:-6px;right:-4px;font-size:10px;background:var(--gold);color:#1a1a2e;border-radius:8px;padding:0 5px;min-width:14px;text-align:center;font-weight:700;line-height:14px}
 .calc-cell.selected .count-badge{display:block}
+.calc-cell.ref-off{opacity:.38;cursor:not-allowed;color:var(--danger);text-decoration:line-through}
+.calc-cell.ref-off.selected{background:var(--card);color:var(--danger)}
 .calc-star-label{font-size:13px;color:var(--teal);font-weight:600;margin-bottom:6px}
 .calc-star-row{display:flex;flex-wrap:wrap;gap:8px}
 .calc-star-btn{padding:10px 18px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);font-size:14px;color:var(--text);cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent;font-weight:600}
@@ -872,6 +874,11 @@ nav button.active{color:var(--gold);background:transparent}
           <div class="cat-tab" id="catTabPercent" onclick="switchFilterCategory('percent')">百分比</div>
           <div class="cat-tab" id="catTabMastery" onclick="switchFilterCategory('mastery')">精通</div>
           <div class="cat-tab" style="flex:0 0 auto;padding:11px 16px;font-size:14px;color:var(--gold)" id="catTabRef" onclick="showRefModal()">📋参考表</div>
+        </div>
+        <!-- v75：精通分类下的「主词条 / 副词条」切换（按参考表星级展示，可禁用） -->
+        <div class="cat-tabs" id="masterySubTabs" style="display:none;margin-top:8px">
+          <div class="cat-tab active" id="mSubMain" onclick="switchMasterySub('main')">主词条</div>
+          <div class="cat-tab" id="mSubSub" onclick="switchMasterySub('sub')">副词条</div>
         </div>
         <div class="filter-bar">
           <select id="filterPart">
@@ -3713,6 +3720,19 @@ function calcLifeSum(){
     dfs(0, 0, 0, 0, 0, 0, 0, null, null, null, null, 0);
 
     results.sort(function(a,b){return a.sum - b.sum;});
+    /* v75：按「数值多重集」去重——数值相同只是部位位置不同的只留一条。
+       例如 沙100+杯200 与 沙200+杯100 视为同一组结果，保留排序后的第一条。 */
+    var _dedupSeen = {}, _dedupOut = [];
+    for(var _di=0; _di<results.length; _di++){
+      var _dr = results[_di];
+      var _dv = [_dr.flower,_dr.feather,_dr.sand,_dr.cup,_dr.head,_dr.extra]
+        .filter(function(x){ return x > 0; })
+        .map(function(x){ return Math.round(x*1e10)/1e10; })
+        .sort(function(a,b){ return a-b; }).join("|");
+      if(_dedupSeen[_dv]) continue;
+      _dedupSeen[_dv] = 1; _dedupOut.push(_dr);
+    }
+    results = _dedupOut;
     var t1 = Date.now();
 
     // 结果处理（原 onmessage 回调逻辑）
@@ -3799,7 +3819,13 @@ function openCalcModal(type, idx){
     var sel = entry ? " selected" : "";
     var subCls = type==="sub" ? " sub" : "";
     var badge = entry ? '<span class="count-badge">×'+entry.count+'</span>' : '';
-    html += '<div class="calc-cell'+subCls+sel+'" data-id="'+id+'" data-val="'+v+'" onclick="addCalcCell(this)" oncontextmenu="event.preventDefault();removeCalcCell(this);return false">'+v+badge+'</div>';
+    // v75：筛选页禁用的档位在计算器里标灰、不可点
+    var pre0 = type==="sub" ? "精通副_" : "精通主_";
+    var off0 = state.disabled.has(pre0 + g.star + "_" + v);
+    var disCls = off0 ? " ref-off" : "";
+    var click0 = off0 ? "" : ' onclick="addCalcCell(this)" oncontextmenu="event.preventDefault();removeCalcCell(this);return false"';
+    var offTip = off0 ? ' <span style="color:var(--danger);font-size:10px">已禁用</span>' : '';
+    html += '<div class="calc-cell'+subCls+sel+disCls+'" data-id="'+id+'" data-val="'+v+'"'+click0+'>'+v+badge+offTip+'</div>';
   }
   document.getElementById("calcModalGrid").innerHTML = html;
   document.getElementById("calcModal").classList.add("show");
@@ -3901,12 +3927,20 @@ function calcMasterySum(){
   var masteryParts = [];
   for(var id in calcSelected){
     var entry = calcSelected[id];
+    var _seg = String(id).split("_");
+    // v75：筛选页禁用的档位不参与计算（防止禁用后旧选择仍生效）
+    var _offVid = (_seg[0]==="sub" ? "精通副_" : "精通主_") + (_seg[1]||"") + "_" + entry.val;
+    if(state.disabled.has(_offVid)) continue;
     var total = entry.val * entry.count;
     masterySum += total;
+    // v75：明细标注「几星圣遗物 + 主/副词条」，如「5星主 46.6」
+    var _tag = (_seg[0] === "sub" ? "副" : "主");
+    var _star = _seg[1] || "";
+    var _label = _star + _tag + " " + entry.val;
     if(entry.count > 1){
-      masteryParts.push(entry.val+"×"+entry.count);
+      masteryParts.push(_label+"×"+entry.count);
     } else {
-      masteryParts.push(entry.val);
+      masteryParts.push(_label);
     }
   }
 
@@ -4144,6 +4178,19 @@ function calcSum(){
     dfs(0, 0, 0);
 
     results.sort(function(a,b){ return a[5] - b[5]; });
+
+    // v75：按「数值多重集」去重——数值相同只是部位位置不同的只留一条
+    (function(){
+      var seen = {}, out = [];
+      for(var i=0; i<results.length; i++){
+        var r = results[i];
+        var key = [r[0],r[1],r[2],r[3],r[4]].map(function(x){ return Math.round(x*1e10)/1e10; })
+                   .sort(function(a,b){ return a-b; }).join("|");
+        if(seen[key]) continue;
+        seen[key] = 1; out.push(r);
+      }
+      results = out;
+    })();
 
     // 结果处理（原 onmessage done 回调）
     hideLoading();
@@ -4737,6 +4784,14 @@ function goFilter(){
 
 // ==================== 筛选类别切换 ====================
 let currentFilterCategory = "life"; // 默认显示生命
+var masterySubType = "main";        // v75：精通分类下的主/副词条视图
+function switchMasterySub(t){
+  masterySubType = (t === "sub") ? "sub" : "main";
+  var a = document.getElementById("mSubMain"), b = document.getElementById("mSubSub");
+  if(a) a.className = "cat-tab" + (masterySubType === "main" ? " active" : "");
+  if(b) b.className = "cat-tab" + (masterySubType === "sub" ? " active" : "");
+  renderFilter();
+}
 function switchFilterCategory(cat){
   currentFilterCategory = cat;
   document.getElementById("catTabLife").classList.toggle("active", cat === "life");
@@ -4744,6 +4799,9 @@ function switchFilterCategory(cat){
   document.getElementById("catTabMastery").classList.toggle("active", cat === "mastery");
   // 精通和百分比没有星级，切换到它们时隐藏星级筛选
   document.getElementById("filterStar").style.display = (cat === "life") ? "" : "none";
+  // v75：只在精通分类显示「主词条/副词条」切换
+  var ms = document.getElementById("masterySubTabs");
+  if(ms) ms.style.display = (cat === "mastery") ? "flex" : "none";
   renderFilter();
 }
 
@@ -4796,16 +4854,22 @@ function renderFilter(){
     }
   }
 
-  // 精通数据（已合并自定义）
-  if(fCat === "mastery" && starFilter === null){
-    for(const part of parts){
-      for(const v of masteryData[part]){
-        if(v < fMin || v > fMax) continue;
-        const vid = `精通_${part}_${v}`;
-        const isDisabled = state.disabled.has(vid);
-        if(fStatus === "enabled" && isDisabled) continue;
-        if(fStatus === "disabled" && !isDisabled) continue;
-        items.push({cat:"mastery", part, s:0, v, vid, isDisabled});
+  // v75 精通数据：按参考表(calcRefData)的主/副词条 + 星级分组，每条可禁用
+  // vid 用「精通主/副_星级_数值」，与旧的按部位 vid 隔离
+  if(fCat === "mastery"){
+    var refGroups = calcRefData[masterySubType] || [];
+    var pre = masterySubType === "main" ? "精通主_" : "精通副_";
+    for(var gi=0; gi<refGroups.length; gi++){
+      var gStar = refGroups[gi].star;
+      var gVals = refGroups[gi].vals;
+      for(var gj=0; gj<gVals.length; gj++){
+        var gv = gVals[gj];
+        if(gv < fMin || gv > fMax) continue;
+        var gvid = pre + gStar + "_" + gv;
+        var gOff = state.disabled.has(gvid);
+        if(fStatus === "enabled" && gOff) continue;
+        if(fStatus === "disabled" && !gOff) continue;
+        items.push({cat:"masteryref", star:gStar, v:gv, vid:gvid, isDisabled:gOff});
       }
     }
   }
@@ -4865,21 +4929,25 @@ function renderFilter(){
     }
   }
 
-  // 精通分组
-  const masteryItems = items.filter(i=>i.cat==="mastery");
+  // v75 精通分组：按参考表星级分组（主/副词条由顶部按钮切换）
+  const masteryItems = items.filter(i=>i.cat==="masteryref");
   if(masteryItems.length > 0){
-    for(const part of parts){
-      const partItems = masteryItems.filter(i=>i.part===part);
-      if(partItems.length === 0) continue;
+    var refGroups2 = calcRefData[masterySubType] || [];
+    var subTitle = masterySubType === "main" ? "主词条" : "副词条";
+    for(var rg=0; rg<refGroups2.length; rg++){
+      var rs = refGroups2[rg].star;
+      var rItems = masteryItems.filter(i=>i.star===rs);
+      if(rItems.length === 0) continue;
       html += `<div class="filter-group">`;
-      html += `<div class="filter-group-title" style="color:var(--teal)">【精通·${part}】(${partItems.length}条)</div>`;
-      for(const item of partItems){
-        html += `<div class="filter-item${item.isDisabled?' disabled':''}">
+      html += `<div class="filter-group-title" style="color:var(--teal)">【精通·${subTitle}·${rs}】(${rItems.length}条)</div>`;
+      for(var ri=0; ri<rItems.length; ri++){
+        var it = rItems[ri];
+        html += `<div class="filter-item${it.isDisabled?' disabled':''}">
         <div class="v-label">
-          <span class="val">${item.v.toFixed(3)}</span>
-          ${item.isDisabled?'<span style="color:var(--danger);font-size:12px;margin-left:6px">已禁用</span>':''}
+          <span class="val">${it.v}</span>
+          ${it.isDisabled?'<span style="color:var(--danger);font-size:12px;margin-left:6px">已禁用</span>':''}
         </div>
-        <div class="toggle${item.isDisabled?'':' on'}" onclick="toggleDisable('${item.vid}')"></div>
+        <div class="toggle${it.isDisabled?'':' on'}" onclick="toggleDisable('${it.vid}')"></div>
       </div>`;
       }
       html += `</div>`;
@@ -4929,16 +4997,20 @@ function batchDisable(disable){
     }
   }
 
-  // 精通数据（已合并自定义）
-  if(fCat === "mastery" && starFilter === null){
-    for(const part of parts){
-      for(const v of masteryData[part]){
-        if(v < fMin || v > fMax) continue;
-        const vid = `精通_${part}_${v}`;
+  // v75 精通：按参考表当前视图（主/副词条）全部禁用/启用
+  if(fCat === "mastery"){
+    var refB = calcRefData[masterySubType] || [];
+    var preB = masterySubType === "main" ? "精通主_" : "精通副_";
+    for(var bg=0; bg<refB.length; bg++){
+      var bs = refB[bg].star, bvals = refB[bg].vals;
+      for(var bj=0; bj<bvals.length; bj++){
+        var bv = bvals[bj];
+        if(bv < fMin || bv > fMax) continue;
+        var bvid = preB + bs + "_" + bv;
         if(disable){
-          if(!state.disabled.has(vid)){ state.disabled.add(vid); count++; }
+          if(!state.disabled.has(bvid)){ state.disabled.add(bvid); count++; }
         } else {
-          if(state.disabled.has(vid)){ state.disabled.delete(vid); count++; }
+          if(state.disabled.has(bvid)){ state.disabled.delete(bvid); count++; }
         }
       }
     }
@@ -6998,7 +7070,7 @@ function renderMgrSection(){
 }
 
 /* ==================== 设备日志 / 在线状态 / 聊天 / 版本更新 ==================== */
-var APP_CODE = 75;
+var APP_CODE = 76;
 var APP_VER  = "v" + APP_CODE;   // ⚠️ 必须跟着 APP_CODE 走：以前写死 v16，更新弹窗永远显示「当前 v16」
 var ONLINE_MS = 5 * 60 * 1000;      // 兜底值；读到数据后按「上报间隔」自动放大（见 refreshOnlineMs）
 function refreshOnlineMs(){           // v72：上报间隔随设备数变长，在线阈值必须跟着放大，否则永远判掉线
@@ -7875,12 +7947,10 @@ function chatMarkRead(){
   if(!gistEnabled()) return;
   gistRead(function(data){
     if(!data) return;
-    binRead.all = binUnread(data).all;
-    binRead.admin = binUnread(data).admin;
-    binRead.dmP = dmUnreadMap(data);      // 私聊按人分别记：看完谁就消谁的
-    binRead.dm = 0;
-    saveBinRead();
-    binPaint(binUnread(data), noticeUnread(data) ? 1 : 0);
+    /* v75：只把「当前正在看的会话」标已读，其他人的未读保持不动。
+       旧版这里 binRead.dmP = dmUnreadMap(data) 会把所有人的私聊未读一次性清零，
+       于是点进 A 的会话，B/C 的红点也跟着没——改成逐会话清理。 */
+    markChanRead(data);
   });
 }
 /* 正在看着的会话 → 立刻算已读，红点当场消失（不用等关掉窗口） */
