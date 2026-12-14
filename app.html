@@ -4231,6 +4231,33 @@ function renderSumResults(){
   renderSumPage();
 }
 
+// v77：求和结果按部位显示「几星花：数值」，主词条数值显示「几星主：数值」
+// 反查规则：数值落在 calcRefData 主/副词条表里就取对应星级（1星→5星找第一个匹配）；
+// 主词条（28~186.5 那批，只在沙/杯/头出现）优先判为主，其余判为副词条带部位。
+function masteryLabel(part, v){
+  var shown = String(Math.round(v*100)/100);
+  if(v <= 0) return part + "：" + shown;
+  var EPS = 0.006;
+  // 精通主词条只出现在沙/杯/头；花/毛只有副词条，跳过主表避免误判
+  // calcRefData 数组是 5星→1星，倒序遍历=从1星往上找，同一数值取最低星级
+  if(part === "沙" || part === "杯" || part === "头"){
+    for(var i=calcRefData.main.length-1; i>=0; i--){
+      var g = calcRefData.main[i];
+      for(var j=0; j<g.vals.length; j++){
+        if(Math.abs(g.vals[j] - v) < EPS) return g.star + "主：" + shown;
+      }
+    }
+  }
+  for(var k=calcRefData.sub.length-1; k>=0; k--){
+    var s = calcRefData.sub[k];
+    for(var m=0; m<s.vals.length; m++){
+      if(Math.abs(s.vals[m] - v) < EPS) return s.star + part + "：" + shown;
+    }
+  }
+  // 自定义数值（不在参考表里）：只标部位
+  return part + "：" + shown;
+}
+
 function renderSumPage(){
   var listDiv = document.getElementById("sumResultList");
   if(!listDiv) return;
@@ -4245,7 +4272,7 @@ function renderSumPage(){
     card.className = "result-card";
     card.innerHTML =
       '<div class="info">' +
-        '<div class="detail">花:' + r[0].toFixed(2) + ' + 毛:' + r[1].toFixed(2) + ' + 沙:' + r[2].toFixed(2) + ' + 杯:' + r[3].toFixed(2) + ' + 头:' + r[4].toFixed(2) + '</div>' +
+        '<div class="detail">' + masteryLabel("花",r[0]) + ' + ' + masteryLabel("毛",r[1]) + ' + ' + masteryLabel("沙",r[2]) + ' + ' + masteryLabel("杯",r[3]) + ' + ' + masteryLabel("头",r[4]) + '</div>' +
         '<div class="values"><span class="base">总和: ' + r[5].toFixed(2) + '</span></div>' +
       '</div>';
     frag.appendChild(card);
@@ -7070,7 +7097,7 @@ function renderMgrSection(){
 }
 
 /* ==================== 设备日志 / 在线状态 / 聊天 / 版本更新 ==================== */
-var APP_CODE = 76;
+var APP_CODE = 77;
 var APP_VER  = "v" + APP_CODE;   // ⚠️ 必须跟着 APP_CODE 走：以前写死 v16，更新弹窗永远显示「当前 v16」
 var ONLINE_MS = 5 * 60 * 1000;      // 兜底值；读到数据后按「上报间隔」自动放大（见 refreshOnlineMs）
 function refreshOnlineMs(){           // v72：上报间隔随设备数变长，在线阈值必须跟着放大，否则永远判掉线
