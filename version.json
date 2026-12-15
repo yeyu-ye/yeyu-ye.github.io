@@ -1,11 +1,11 @@
 {
-  "code": 80,
-  "ver": "v80",
-  "file": "yeyu-v80.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v80.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v80.apk",
-  "size": 41108245,
+  "code": 81,
+  "ver": "v81",
+  "file": "yeyu-v81.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v81.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v81.apk",
+  "size": 41112341,
   "force": true,
-  "date": "2026-12-14",
-  "note": "改造设置→数据管理→精通：现在可以选择主词条/副词条和星级（以及部位）来添加精通数值，添加后立即进入对应星级的主/副词条档位参与精通计算和求和，也会出现在筛选页「精通」里可以单独禁用；管理员在手机上添加的精通会带主/副和星级上传到后台并同步所有设备。"
+  "date": "2026-12-15",
+  "note": "精通副词条全部换成游戏内真实小数（如 5星副 16.31999969482422、4星副 29.85000228881836），精通计算器和精通求和的总和不再四舍五入、保留全部小数，总和是多少就显示多少。"
 }
