@@ -1,11 +1,11 @@
 {
-  "code": 89,
-  "ver": "v89",
-  "file": "yeyu-v89.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v89.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v89.apk",
+  "code": 90,
+  "ver": "v90",
+  "file": "yeyu-v90.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v90.apk",
+  "cdn": "",
   "size": 40878728,
   "force": true,
   "date": "2026-12-21",
-  "note": "修复更新提示：改为按手机里已安装的 APK 版本判断，旧版本会正常弹出「发现新版本」并推送新包。仍是云端计算版：数值与算法都在服务端，每台设备独立会话互不同步。需联网使用。"
+  "note": "计算速度修复版：恢复在手机上本地计算（秒出结果），修复攻击计算不出数值、圣遗物相加不显示结果、计算页星级无法勾选/取消等问题；数值表与算法依然只在云端下发，APK 仍是空壳，每台设备独立互不同步。需联网使用。"
 }
