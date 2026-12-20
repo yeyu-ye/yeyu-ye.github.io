@@ -173,6 +173,54 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
 #yyGate .gbtn{width:100%;margin-top:14px;background:#d4af37;color:#1a1a00;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
 #yyGate .gmsg{margin-top:12px;font-size:12px;color:#f85149;min-height:16px}
 
+
+/* ===== v91：后台弹窗整体美化 + 设备数值下发权限 ===== */
+.tool-modal{background:rgba(3,6,12,.62)!important;backdrop-filter:blur(10px) saturate(1.2)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;padding:24px!important;animation:v91Fade .18s ease}
+@keyframes v91Fade{from{opacity:0}to{opacity:1}}
+@keyframes v91Up{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.tool-box{width:min(1120px,96vw)!important;height:auto;max-height:92vh!important;overflow:hidden!important;display:none;flex-direction:column;
+  background:linear-gradient(180deg,rgba(22,28,40,.96),rgba(11,15,23,.97))!important;border:1px solid rgba(125,150,185,.28)!important;border-radius:20px!important;padding:0!important;
+  box-shadow:0 32px 90px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset,0 -1px 0 rgba(212,175,55,.25) inset!important;
+  backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;text-shadow:none!important;animation:v91Up .22s cubic-bezier(.2,.8,.2,1)}
+.tool-modal.show .tool-box{display:flex}
+.v91-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid rgba(125,150,185,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0));flex:0 0 auto}
+.v91-titlewrap{display:flex;align-items:center;gap:12px;min-width:0}
+.v91-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;
+  background:linear-gradient(135deg,rgba(212,175,55,.24),rgba(31,111,235,.2));border:1px solid rgba(212,175,55,.38);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.v91-title{font-size:17px;font-weight:700;color:#f0f6fc;letter-spacing:.4px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+.v91-sub{font-size:11px;color:#7d8590;margin-top:2px;letter-spacing:.5px}
+.v91-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.v91-alpha{display:flex;align-items:center;gap:8px;font-size:12px;color:#8b949e;background:rgba(255,255,255,.04);border:1px solid rgba(125,150,185,.2);border-radius:10px;padding:6px 10px}
+.v91-alpha input[type=range]{width:92px;accent-color:#d4af37;cursor:pointer}
+.v91-close{width:36px;height:36px;border-radius:10px;border:1px solid rgba(125,150,185,.28);background:rgba(255,255,255,.05);color:#c9d1d9;font-size:16px;line-height:1;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
+.v91-close:hover{background:rgba(248,81,73,.22);border-color:rgba(248,81,73,.55);color:#fff;transform:rotate(90deg)}
+.v91-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:18px 22px 24px;scrollbar-width:thin;scrollbar-color:rgba(125,150,185,.35) transparent}
+.v91-body::-webkit-scrollbar{width:8px}
+.v91-body::-webkit-scrollbar-thumb{background:rgba(125,150,185,.32);border-radius:8px}
+.v91-body::-webkit-scrollbar-thumb:hover{background:rgba(125,150,185,.5)}
+.v91-body>.card{margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;max-width:none!important}
+.v91-body h2{font-size:16px!important;color:#f0f6fc!important;letter-spacing:.3px;padding-bottom:10px;border-bottom:1px solid rgba(125,150,185,.16);margin-bottom:14px!important}
+/* 数值下发权限标签 */
+.perm-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed rgba(125,150,185,.22)}
+.perm-lab{font-size:11px;color:#8b949e;letter-spacing:.5px;margin-right:2px;flex:0 0 auto}
+.perm-chip{border:1px solid rgba(125,150,185,.3);border-radius:999px;padding:3px 10px;font-size:11px;line-height:1.5;cursor:pointer;font-family:inherit;transition:.15s;background:rgba(255,255,255,.03);color:#8b949e}
+.perm-chip:hover{transform:translateY(-1px)}
+.perm-chip.on{background:rgba(63,185,80,.16);border-color:rgba(63,185,80,.55);color:#56d364;font-weight:600}
+.perm-chip.on::before{content:"✓ ";font-size:10px}
+.perm-chip.off{background:rgba(248,81,73,.08);border-color:rgba(248,81,73,.35);color:#f0887f}
+.perm-chip.off::before{content:"✕ ";font-size:10px}
+.perm-chip.perm-all.on{background:rgba(212,175,55,.18);border-color:rgba(212,175,55,.6);color:#e3c25a}
+.perm-chip.perm-all:not(.on){border-style:dashed;color:#9aa4b2}
+@media (max-width:720px){
+  .tool-modal{padding:0!important;align-items:flex-end!important}
+  .tool-box{width:100vw!important;max-width:100vw!important;max-height:94vh!important;border-radius:22px 22px 0 0!important;border-bottom:none!important}
+  .v91-head{padding:14px 16px}
+  .v91-title{max-width:42vw;font-size:15px}
+  .v91-alpha span{display:none}
+  .v91-alpha input[type=range]{width:64px}
+  .v91-body{padding:14px 14px 28px}
+}
 </style>
 </head>
 <body>
@@ -856,14 +904,17 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
 
 <div class="tool-modal" id="toolModal" onclick="if(event.target===this)closeTool()">
   <div class="tool-box">
-    <div class="tool-head">
-      <b id="toolTitle">工具</b>
-      <span class="alp">🌗 透亮
-        <input type="range" id="toolAlpha" min="8" max="92" value="26" oninput="toolAlphaSet(this.value)">
-      </span>
-      <button class="sm" onclick="closeTool()">✕ 关闭</button>
+    <div class="tool-head v91-head">
+      <div class="v91-titlewrap">
+        <div class="v91-ico">🛠</div>
+        <div><b id="toolTitle" class="v91-title">工具</b><div class="v91-sub">夜雨开心之上 · 设备后台</div></div>
+      </div>
+      <div class="v91-actions">
+        <label class="v91-alpha"><span>透亮度</span><input type="range" id="toolAlpha" min="8" max="92" value="26" oninput="toolAlphaSet(this.value)"></label>
+        <button class="v91-close" onclick="closeTool()" title="关闭">✕</button>
+      </div>
     </div>
-    <div id="toolBody"></div>
+    <div id="toolBody" class="v91-body"></div>
   </div>
 </div>
 
@@ -2519,6 +2570,7 @@ function openTool(id){
   if(body) body.appendChild(c);
   c.style.display = "block";
   document.getElementById("toolModal").className = "tool-modal show";
+  try{ document.body.style.overflow = "hidden"; }catch(e){}
   syncNav();
   // 打开「③设备管理 / ④设备日志」时自动让手机切到 1 秒上报，在线状态才是真的实时
   try{ if(id === "logCard" || id === "devCard") liveAutoOn(); else liveAutoOff(); }catch(e){}
@@ -2526,6 +2578,7 @@ function openTool(id){
 function closeTool(){
   var m = document.getElementById("toolModal");
   if(m) m.className = "tool-modal";
+  try{ document.body.style.overflow = ""; }catch(e){}
   try{ liveAutoOff(); }catch(e){}
   if(TOOL_OPEN){
     var c = document.getElementById(TOOL_OPEN);
@@ -3302,6 +3355,14 @@ function _render(){
              + ' · ' + esc(d.android ? "Android " + d.android : "系统未知")
              + ' · ' + (d.launches || 0) + "次"
              + '<span class="devc-lag" data-did="' + esc(d.id) + '"></span>';
+    var pm = devPerm(d);
+    var permRow = canEdit()
+      ? '<div class="perm-row"><span class="perm-lab">数值下发</span>'
+        + '<button class="perm-chip ' + (pm.life ? "on" : "off") + '" onclick="setPerm(\'' + jesc(d.id) + '\',\'life\',event)">生命</button>'
+        + '<button class="perm-chip ' + (pm.mastery ? "on" : "off") + '" onclick="setPerm(\'' + jesc(d.id) + '\',\'mastery\',event)">精通</button>'
+        + '<button class="perm-chip ' + (pm.atk ? "on" : "off") + '" onclick="setPerm(\'' + jesc(d.id) + '\',\'atk\',event)">攻击</button>'
+        + '<button class="perm-chip perm-all ' + ((pm.life && pm.mastery && pm.atk) ? "on" : "") + '" onclick="setPerm(\'' + jesc(d.id) + '\',\'all\',event)">全部</button></div>'
+      : '<div class="perm-row"><span class="perm-lab">数值下发</span><span class="muted" style="font-size:11px">生命' + (pm.life ? "✓" : "✕") + ' · 精通' + (pm.mastery ? "✓" : "✕") + ' · 攻击' + (pm.atk ? "✓" : "✕") + '</span></div>';
     html += '<div class="devc' + (selected[d.id] ? " sel" : "") + (st === "pending" ? " pend" : "") + '">'
       + '<div class="devc-top">' + chk
       + '<span class="devc-dot" data-did="' + esc(d.id) + '"></span>'
@@ -3309,9 +3370,10 @@ function _render(){
       + (stale ? '<span class="badge b-off" style="font-size:10px;padding:1px 5px">久未上线</span>' : "")
       + '<span class="badge ' + cls + '">' + label + '</span></div>'
       + '<div class="devc-meta">' + meta + '</div>'
-      + '<div class="devc-ops">' + ops + '</div></div>';
+      + '<div class="devc-ops">' + ops + '</div>' + permRow + '</div>';
     sigA.push(d.id + ":" + st + ":" + (d.note || "") + ":" + (selected[d.id] ? 1 : 0)
-              + ":" + (d.launches || 0) + ":" + (d.android || "") + ":" + (stale ? 1 : 0));
+              + ":" + (d.launches || 0) + ":" + (d.android || "") + ":" + (stale ? 1 : 0)
+              + ":" + ((pm.life?1:0)+(pm.mastery?2:0)+(pm.atk?4:0)));
   }
   // ⚡ 只有「结构」变了才整块重画（状态、选中、备注、机型…）；
   //    在线圆点 / 延迟 / 停留页面每秒都在变，单独刷新，不重排卡片 → 不会跳屏、按钮永远点得中
@@ -3473,6 +3535,28 @@ function setStatus(id, st){
   mutate(function(){ data.dev[id].status = st; logAdd(st === "blocked" ? "blocked" : "allowed", id, curUser); },
     st === "blocked" ? "已踢出，对方立刻被锁定" : "已允许，对方立刻可以正常使用");
   verifyStatus(id, st, 0);          // 5 秒后复查，被 APP 的写入冲掉就自动重写
+}
+function devPerm(d){
+  var p = (d && d.perm && typeof d.perm === "object") ? d.perm : null;
+  if(!p) return {life:true, mastery:true, atk:true};   // 老设备未设置 → 默认全部开放
+  return {life:!!p.life, mastery:!!p.mastery, atk:!!p.atk};
+}
+function setPerm(id, key, ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!canEdit()){ showErr("你的权限是「成员」，只能查看，不能改数值授权。"); return; }
+  var d = data && data.dev && data.dev[id]; if(!d) return;
+  var p = devPerm(d), msg = "";
+  if(key === "all"){
+    var nv = !(p.life && p.mastery && p.atk);
+    p = {life:nv, mastery:nv, atk:nv};
+    msg = nv ? "已开放全部数值（生命 / 精通 / 攻击），对方马上生效" : "已关闭全部数值，对方马上生效";
+  } else {
+    p[key] = !p[key];
+    msg = "已" + (p[key] ? "开放" : "关闭") + "「" + ({life:"生命", mastery:"精通", atk:"攻击"}[key] || key) + "」数值，对方马上生效";
+  }
+  d.perm = {life:!!p.life, mastery:!!p.mastery, atk:!!p.atk};
+  try{ _rLast = 0; _render(); }catch(e){}
+  mutate(function(){ data.dev[id].perm = {life:!!p.life, mastery:!!p.mastery, atk:!!p.atk}; }, msg);
 }
 function setNote(id){
   if(!canEdit()){ showErr("你的权限是「成员」，只能查看，不能改备注。"); return; }
