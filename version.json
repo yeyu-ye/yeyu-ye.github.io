@@ -1,11 +1,11 @@
 {
-  "code": 85,
-  "ver": "v85",
-  "file": "yeyu-v85.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v85.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v85.apk",
-  "size": 40960789,
+  "code": 86,
+  "ver": "v86",
+  "file": "yeyu-v86.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v86.apk",
+  "cdn": "",
+  "size": 40878728,
   "force": true,
-  "date": "2026-12-20",
-  "note": "最强防拆：APK 变纯空壳，仅保留设备码与联网验证；核心数据、算法、密钥全部移到云端授权服务器，拆包拿不到任何内容。后台把设备设为允许后，APP 5 秒内自动进入，无需手动输授权码。需联网使用。"
+  "date": "2026-12-21",
+  "note": "最强防拆+实时授权：APK 纯空壳，核心数据/算法/密钥全在云端；本版清除包内遗留的 v25 明文数值备份，并加构建白名单防止再次带入。后台允许后秒级自动进入、踢出秒级锁死。需联网使用。"
 }
