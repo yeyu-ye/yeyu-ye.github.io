@@ -1,11 +1,11 @@
 {
-  "code": 83,
-  "ver": "v83",
-  "file": "yeyu-v83.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v83.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v83.apk",
+  "code": 84,
+  "ver": "v84",
+  "file": "yeyu-v84.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v84.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v84.apk",
   "size": 41538325,
   "force": true,
   "date": "2026-12-20",
-  "note": "安全架构升级：APP 默认只显示设备码与授权码输入框，核心计算代码和全部数值加密封存，未授权拆包拿不到任何代码；输入管理员下发的授权码才解密加载。后台加访问口令门。三端同步。"
+  "note": "后台新增「授权码生成」：输入设备码+选永久或日期，生成与该设备绑定、带有效期的授权码；壳改用授权码验证（过期/换机自动失效），缓存到期自动清；远程允许/踢出仍生效。"
 }
