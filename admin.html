@@ -162,9 +162,59 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
 .db-chip input[type=number]{width:70px;background:transparent;border:none;color:#e6edf3;font-size:12px}
 .db-x{background:none;border:none;color:#f85149;cursor:pointer;font-size:13px;padding:0 2px}
 .db-r{background:none;border:none;color:#d29922;cursor:pointer;font-size:11px;padding:0 2px}
+
+#yyGate{position:fixed;inset:0;z-index:99999;background:rgba(8,11,17,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px}
+#yyGate .gbox{background:rgba(18,23,30,.9);border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:30px 26px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.7)}
+#yyGate .gicon{font-size:38px;margin-bottom:8px}
+#yyGate .gtitle{font-size:16px;font-weight:600;color:#d4af37;margin-bottom:4px}
+#yyGate .gsub{color:#8b949e;font-size:12px;margin-bottom:20px}
+#yyGate input{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:13px 14px;color:#e6edf3;font-size:15px;outline:none}
+#yyGate input:focus{border-color:#d4af37}
+#yyGate .gbtn{width:100%;margin-top:14px;background:#d4af37;color:#1a1a00;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+#yyGate .gmsg{margin-top:12px;font-size:12px;color:#f85149;min-height:16px}
+
 </style>
 </head>
 <body>
+<div id="yyGate">
+  <div class="gbox">
+    <div class="gicon">&#128275;</div>
+    <div class="gtitle">夜雨开心之上 · 设备后台</div>
+    <div class="gsub">管理入口需要访问口令</div>
+    <input type="password" id="yyGatePwd" placeholder="输入访问口令" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')yyGateCheck()">
+    <button class="gbtn" onclick="yyGateCheck()">验 证 进 入</button>
+    <div class="gmsg" id="yyGateMsg"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var GATE_HASH = "365060c247adaf99", GATE_SALT = "gate-2026-fixed", MARK = "yy-gate-v83";
+  function gateHash(pwd, salt){
+    var s = String(pwd) + "|" + String(salt) + "|yykszs";
+    var h1 = 0x811c9dc5, h2 = 0x01000193, i, c;
+    for(i=0;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,16777619)>>>0; h2=(h2+Math.imul(c,i+7))>>>0; h2=((h2<<5)|(h2>>>27))>>>0; }
+    var a=h1,b=h2;
+    for(var k=0;k<6;k++){ a=(a^b)>>>0; a=Math.imul(a,2654435761)>>>0; b=(b+((a>>>3)^k))>>>0; b=((b<<7)|(b>>>25))>>>0; }
+    return ("00000000"+a.toString(16)).slice(-8)+("00000000"+b.toString(16)).slice(-8);
+  }
+  window.yyGateCheck = function(){
+    var v = (document.getElementById("yyGatePwd")||{}).value || "";
+    if(!v){ var m0=document.getElementById("yyGateMsg"); if(m0)m0.textContent="请输入访问口令"; return; }
+    if(gateHash(v, GATE_SALT) === GATE_HASH){
+      try{ localStorage.setItem(MARK, "1"); }catch(e){}
+      var g=document.getElementById("yyGate"); if(g)g.style.display="none";
+    }else{
+      var m=document.getElementById("yyGateMsg"); if(m)m.textContent="口令不对，请重试";
+    }
+  };
+  var passed = false;
+  try{ passed = localStorage.getItem(MARK) === "1"; }catch(e){}
+  if(passed){
+    var g2=document.getElementById("yyGate"); if(g2)g2.style.display="none";
+  }
+})();
+</script>
+
 
 <!-- 背景壁纸：自定义图片 + 内置绘梨衣视频 + 程序动效 + 压暗层 -->
 <div id="bgImg"></div>
