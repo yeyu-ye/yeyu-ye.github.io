@@ -414,6 +414,26 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
   <div class="card" id="devCard" style="display:none">
     <h2>③ 设备管理 · 设备状态</h2>
     <div id="pendingTip" style="display:none;background:rgba(210,153,34,.14);border:1px solid rgba(210,153,34,.45);color:#f0c674;border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px"></div>
+    <div id="licGen" style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;color:#d4af37;margin-bottom:4px">🔑 授权码生成</div>
+      <div style="font-size:12px;color:#8b949e;margin-bottom:12px;line-height:1.6">
+        授权码与设备码绑定，只在这台设备可用。选「永久」长期有效，或选日期到点自动失效。<br>
+        用户把设备码发给你 → 在下方填入并生成 → 把授权码发给用户，在 APP 里输入即可进入。
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="licDev" placeholder="粘贴设备码" style="flex:1;min-width:220px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px;outline:none">
+        <select id="licTag" onchange="licTagChange()" style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;color:#e6edf3;font-size:13px">
+          <option value="PERM">永久有效</option>
+          <option value="CUSTOM">指定日期</option>
+        </select>
+        <input type="date" id="licDate" style="display:none;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;color:#e6edf3;font-size:13px">
+        <button class="sm ok" onclick="genLicCode()">生成授权码</button>
+      </div>
+      <div id="licOut" style="display:none;margin-top:12px;background:#0d1117;border:1px dashed #d4af37;border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:#8b949e;margin-bottom:6px">把下面授权码发给用户（点击可复制）</div>
+        <div id="licCode" onclick="copyLicCode()" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:#d4af37;word-break:break-all;cursor:pointer;user-select:all;font-weight:700">—</div>
+      </div>
+    </div>
     <div class="stat">
       <div><b id="sAll">0</b><span>设备总数</span></div>
       <div><b id="sOn" style="color:#58a6ff">0</b><span>当前在线</span></div>
@@ -3400,6 +3420,46 @@ function verifyStatus(id, st, round){
       verifyStatus(id, st, (round || 0) + 1);
     }catch(e){}
   }, round ? 6000 : 5000);
+}
+/* ===== v84: 授权码生成（与壳/APP 的 licCode 算法完全一致） ===== */
+var LIC_SECRET = "YYKSZS-2026-SECURE-KEY-9F3A";
+var LIC_CHARS  = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function hashStr(s){
+  var h1 = 5381, h2 = 52711, i;
+  for(i = 0; i < s.length; i++){ h1 = ((h1 << 5) + h1 + s.charCodeAt(i)) >>> 0; }
+  for(i = s.length - 1; i >= 0; i--){ h2 = ((h2 << 5) + h2 + s.charCodeAt(i) + i) >>> 0; }
+  return ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+}
+function licCodeOf(id, expTag){
+  var raw = hashStr(id + "|" + LIC_SECRET + "|" + expTag) + hashStr(expTag + "#" + LIC_SECRET + "#" + id);
+  var out = "";
+  for(var i = 0; i < 10; i++){
+    var seg = parseInt(raw.substr(i * 3, 3), 16);
+    if(isNaN(seg)) seg = 0;
+    out += LIC_CHARS.charAt(seg % 32);
+  }
+  return out;
+}
+function genLicCode(){
+  var dev = (document.getElementById("licDev").value || "").trim();
+  if(!dev){ showErr("请先填入设备码（让用户把 APP 里显示的设备码发给你）"); return; }
+  var tagSel = document.getElementById("licTag").value;
+  var tag = tagSel === "PERM" ? "PERM" : (document.getElementById("licDate").value || "").replace(/-/g, "");
+  if(tagSel !== "PERM" && !/^\d{8}$/.test(tag)){ showErr("请选择有效期日期"); return; }
+  var code = licCodeOf(dev, tag) + "-" + tag;
+  var out = document.getElementById("licOut");
+  document.getElementById("licCode").textContent = code;
+  out.style.display = "block";
+  try{ showOk("授权码已生成"); }catch(e){}
+}
+function copyLicCode(){
+  var t = document.getElementById("licCode").textContent;
+  try{ navigator.clipboard.writeText(t); }catch(e){}
+  try{ showOk("授权码已复制"); }catch(e){}
+}
+function licTagChange(){
+  var v = document.getElementById("licTag").value;
+  document.getElementById("licDate").style.display = (v === "CUSTOM") ? "" : "none";
 }
 function setStatus(id, st){
   if(!data || !data.dev){ showErr("还没读到数据，请先点「🔄 立即刷新」。"); return; }
