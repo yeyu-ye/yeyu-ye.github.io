@@ -1,11 +1,11 @@
 {
-  "code": 82,
-  "ver": "v82",
-  "file": "yeyu-v82.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v82.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v82.apk",
-  "size": 41112341,
+  "code": 83,
+  "ver": "v83",
+  "file": "yeyu-v83.apk",
+  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v83.apk?sharecode=3MY4LNJX5G",
+  "cdn": "https://yeyu-ye.github.io/yeyu-v83.apk",
+  "size": 41538325,
   "force": true,
   "date": "2026-12-20",
-  "note": "精通计算器弹窗数值格子加宽+缩小字号+长小数折行，16 位精确小数不再被挡；后台新增「圣遗物计算器」工具按钮，点开直接在后台里使用 1★–5★ 计算器。"
+  "note": "安全架构升级：APP 默认只显示设备码与授权码输入框，核心计算代码和全部数值加密封存，未授权拆包拿不到任何代码；输入管理员下发的授权码才解密加载。后台加访问口令门。三端同步。"
 }
