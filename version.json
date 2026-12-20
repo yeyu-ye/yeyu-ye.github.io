@@ -1,11 +1,11 @@
 {
-  "code": 86,
-  "ver": "v86",
-  "file": "yeyu-v86.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v86.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v86.apk",
+  "code": 87,
+  "ver": "v87",
+  "file": "yeyu-v87.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v87.apk",
+  "cdn": "",
   "size": 40878728,
   "force": true,
   "date": "2026-12-21",
-  "note": "最强防拆+实时授权：APK 纯空壳，核心数据/算法/密钥全在云端；本版清除包内遗留的 v25 明文数值备份，并加构建白名单防止再次带入。后台允许后秒级自动进入、踢出秒级锁死。需联网使用。"
+  "note": "云端计算版：数值表与计算逻辑全部搬至服务端，客户端只留界面，授权用户只能拿到自己操作的结果；配合实时授权与秒级踢出。需联网使用，重启 APP 自动进入新版。"
 }
