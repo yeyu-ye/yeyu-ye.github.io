@@ -1,11 +1,11 @@
 {
-  "code": 87,
-  "ver": "v87",
-  "file": "yeyu-v87.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v87.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v87.apk",
+  "code": 88,
+  "ver": "v88",
+  "file": "yeyu-v88.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v88.apk",
+  "cdn": "",
   "size": 40878728,
   "force": true,
   "date": "2026-12-21",
-  "note": "云端计算版：数值表与计算逻辑全部搬至服务端，客户端只留界面，授权用户只能拿到自己操作的结果；配合实时授权与秒级踢出。需联网使用，重启 APP 自动进入新版。"
+  "note": "云端计算版：数值表与计算逻辑全部在服务端，客户端只留界面；v88 每台设备独立会话，计算与禁用状态互不同步，启动与计算更快。需联网使用，重启 APP 自动进入新版。"
 }
