@@ -183,8 +183,8 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
 .toggle.on::after{transform:translateX(18px)}
 
 /* 计算器页 */
-.calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:5px}
-.calc-cell{background:var(--card);border:1px solid var(--card-border);border-radius:7px;padding:7px 4px;text-align:center;font-size:13px;color:var(--text);cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent;user-select:none;position:relative}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}/* v82：精确小数档位最长 18 位，列宽 56px 撑破被挡 → 加宽到 104px 自适应 */
+.calc-cell{background:var(--card);border:1px solid var(--card-border);border-radius:7px;padding:8px 4px;text-align:center;font-size:11px;line-height:1.35;word-break:break-all;overflow-wrap:anywhere;color:var(--text);cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent;user-select:none;position:relative;min-width:0}/* v82：长小数允许折行、缩字号，不再被相邻格挡住 */
 .calc-cell.sub{color:var(--gold);font-weight:600}
 .calc-cell.selected{background:var(--teal);color:#0a0a14;border-color:var(--teal);font-weight:700}
 .calc-cell.selected.sub{background:var(--teal);color:#0a0a14}
@@ -4051,7 +4051,7 @@ function openCalcModal(type, idx){
     var disCls = off0 ? " ref-off" : "";
     var click0 = off0 ? "" : ' onclick="addCalcCell(this)" oncontextmenu="event.preventDefault();removeCalcCell(this);return false"';
     var offTip = off0 ? ' <span style="color:var(--danger);font-size:10px">已禁用</span>' : '';
-    html += '<div class="calc-cell'+subCls+sel+disCls+'" data-id="'+id+'" data-val="'+v+'"'+click0+'>'+v+badge+offTip+'</div>';
+    html += '<div class="calc-cell'+subCls+sel+disCls+'" data-id="'+id+'" data-val="'+v+'" title="'+v+'"'+click0+'><span class="calc-val">'+v+'</span>'+badge+offTip+'</div>';
   }
   document.getElementById("calcModalGrid").innerHTML = html;
   document.getElementById("calcModal").classList.add("show");
@@ -7358,7 +7358,7 @@ function renderMgrSection(){
 }
 
 /* ==================== 设备日志 / 在线状态 / 聊天 / 版本更新 ==================== */
-var APP_CODE = 81;
+var APP_CODE = 82;
 var APP_VER  = "v" + APP_CODE;   // ⚠️ 必须跟着 APP_CODE 走：以前写死 v16，更新弹窗永远显示「当前 v16」
 var ONLINE_MS = 5 * 60 * 1000;      // 兜底值；读到数据后按「上报间隔」自动放大（见 refreshOnlineMs）
 function refreshOnlineMs(){           // v72：上报间隔随设备数变长，在线阈值必须跟着放大，否则永远判掉线
