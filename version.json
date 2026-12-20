@@ -1,11 +1,11 @@
 {
-  "code": 84,
-  "ver": "v84",
-  "file": "yeyu-v84.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v84.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v84.apk",
-  "size": 41538325,
+  "code": 85,
+  "ver": "v85",
+  "file": "yeyu-v85.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v85.apk",
+  "cdn": "",
+  "size": 40960789,
   "force": true,
   "date": "2026-12-20",
-  "note": "后台新增「授权码生成」：输入设备码+选永久或日期，生成与该设备绑定、带有效期的授权码；壳改用授权码验证（过期/换机自动失效），缓存到期自动清；远程允许/踢出仍生效。"
+  "note": "最强防拆：APK 变纯空壳，仅保留设备码与联网验证；核心数据、算法、密钥全部移到云端授权服务器，拆包拿不到任何内容。后台把设备设为允许后，APP 5 秒内自动进入，无需手动输授权码。需联网使用。"
 }
