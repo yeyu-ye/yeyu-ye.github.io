@@ -1,11 +1,11 @@
 {
-  "code": 90,
-  "ver": "v90",
-  "file": "yeyu-v90.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v90.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v90.apk",
+  "code": 91,
+  "ver": "v91",
+  "file": "yeyu-v91.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v91.apk",
+  "cdn": "",
   "size": 40878728,
   "force": true,
   "date": "2026-12-21",
-  "note": "计算速度修复版：恢复在手机上本地计算（秒出结果），修复攻击计算不出数值、圣遗物相加不显示结果、计算页星级无法勾选/取消等问题；数值表与算法依然只在云端下发，APK 仍是空壳，每台设备独立互不同步。需联网使用。"
+  "note": "数值下发授权版：后台设备管理可逐台选择开放「生命 / 精通 / 攻击」数值或一键全部开放，未开放的一类数值不会下发到手机；后台弹窗界面全新改版。本地计算秒出结果。"
 }
