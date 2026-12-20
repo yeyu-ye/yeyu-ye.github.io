@@ -251,6 +251,7 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
     <button class="nav-i" data-c="dbCard" onclick="openTool('dbCard')"><span class="ni-n">🗃</span><span>数据库管理</span></button>
     <button class="nav-i" data-c="wpCard" onclick="openTool('wpCard')"><span class="ni-n">🎨</span><span>背景壁纸</span></button>
     <button class="nav-i" data-c="helpCard" onclick="openTool('helpCard')"><span class="ni-n">📖</span><span>使用说明</span></button>
+    <button class="nav-i" data-c="gcalcCard" onclick="openTool('gcalcCard')"><span class="ni-n">🎮</span><span>圣遗物计算器</span></button>
   </nav>
   <div class="main-col">
   <div class="card" id="userCard" style="display:none">
@@ -731,6 +732,18 @@ textarea{width:100%;background:rgba(13,17,23,.62);border:1px solid rgba(48,54,61
       <button class="sm danger" onclick="wpReset()">🧹 清空壁纸设置</button>
     </div>
     <div class="muted" style="margin-top:6px">壁纸只存在你这台电脑上，不会上传到服务器；换浏览器或清缓存会丢。</div>
+  </div>
+
+  <div class="card" id="gcalcCard" style="display:none;padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(125,150,185,.22)">
+      <b style="color:#e6edf3;font-size:15px">🎮 圣遗物计算器（1★–5★）</b>
+      <span style="font-size:12px;color:#8b949e">Genshin-Calc · Float32 精确运算 · 全星级</span>
+      <span style="flex:1"></span>
+      <button class="sm" onclick="document.getElementById('gcalcFrame').src=document.getElementById('gcalcFrame').src">🔄 刷新</button>
+      <button class="sm" onclick="window.open('https://yeyu-ye.github.io/gcalc/index.html','_blank')">↗ 新窗口</button>
+    </div>
+    <iframe id="gcalcFrame" src="https://yeyu-ye.github.io/gcalc/index.html" title="圣遗物计算器"
+      style="display:block;width:100%;height:min(74vh,780px);min-height:420px;border:0;background:#fff"></iframe>
   </div>
 
   <div class="card" id="helpCard">
