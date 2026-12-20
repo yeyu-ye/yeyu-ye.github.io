@@ -1043,6 +1043,7 @@ function afterLogin(){
   $("noticeCard").style.display = canEdit() ? "block" : "none";
   $("calcCard").style.display = canEdit() ? "block" : "none";
   $("dbCard").style.display = canEdit() ? "block" : "none";
+  $("gcalcCard").style.display = "block";   // 圣遗物计算器：公开工具，登录后始终可见（否则 syncNav 每 700ms 把它 hide）
   try{ dbRender(); }catch(e){}
   syncMgrLogin();
   try{ localStorage.setItem("yy_user", curUser); localStorage.setItem("yy_user_at", String(Date.now())); }catch(e){}
