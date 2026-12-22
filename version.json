@@ -1,11 +1,11 @@
 {
-  "code": 91,
-  "ver": "v91",
-  "file": "yeyu-v91.apk",
-  "apk": "https://yeyu-app-download.app.workbuddy.host/yeyu-v91.apk?sharecode=3MY4LNJX5G",
-  "cdn": "https://yeyu-ye.github.io/yeyu-v91.apk",
+  "code": 92,
+  "ver": "v92",
+  "file": "yeyu-v92.apk",
+  "apk": "https://yeyu-ye.github.io/yeyu-v92.apk",
+  "cdn": "",
   "size": 40878728,
   "force": true,
-  "date": "2026-12-21",
-  "note": "数值下发授权版：后台设备管理可逐台选择开放「生命 / 精通 / 攻击」数值或一键全部开放，未开放的一类数值不会下发到手机；后台弹窗界面全新改版。本地计算秒出结果。"
+  "date": "2026-12-22",
+  "note": "修复新设备无法授权：新安装的设备会自动把设备码和机型上报到后台，管理员在设备管理里能直接看到并点「允许」，对方 5 秒内自动进入。数值下发授权与后台弹窗改版保留。"
 }
